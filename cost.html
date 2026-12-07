@@ -174,13 +174,14 @@
   var CATEGORIES = [
     { key: 'hotel', name: 'ホテル代', color: 'var(--c-hotel)', status: 'done',
       items: [ { label: '里創人倶楽部 伊勢志摩（1泊2食・7人）', yen: 200420, note: '1日目の夕食・2日目の朝食込み' } ] },
-    { key: 'move', name: '交通費', color: 'var(--c-move)', status: 'plan',
+    { key: 'move', name: '交通費', color: 'var(--c-move)', status: 'done',
       items: [
-        { label: '米原 ↔ 東京', yen: 24200 },
-        { label: '滋賀 ↔ 伊勢志摩（高速代）', yen: 6000, note: '3,000円 × 車2台' },
-        { label: '横浜 ↔ 伊勢志摩（高速代）', yen: 15000 }
+        { label: '新幹線 東京 → 米原（行き）', yen: 12100 },
+        { label: '新幹線 名古屋 → 東京（帰り）', yen: 11300 },
+        { label: '滋賀 ↔ 伊勢志摩（高速代）', yen: 0, note: '各自負担' },
+        { label: '横浜 ↔ 伊勢志摩（高速代）', yen: 0, note: '各自負担' }
       ],
-      note: 'ガソリン代は各自' },
+      note: '高速代・ガソリン代は各自負担' },
     { key: 'food', name: '飲食代', color: 'var(--c-food)', status: 'done',
       items: [
         { label: '1日目 昼食', yen: 0, note: '各自で支払い' },
