@@ -164,7 +164,13 @@
   <h2>カテゴリ別</h2>
   <div id="cats"></div>
 
-  <p class="foot">ガソリン代は各自負担のため含めていません。金額は大まかな見込みです。</p>
+  <h2>精算（3家族で均等割り）</h2>
+  <div class="cat">
+    <ul class="items" id="settle" style="margin-top:0;border-top:0"></ul>
+    <p class="cat-note" id="settleNote"></p>
+  </div>
+
+  <p class="foot">高速代・ガソリン代は各自負担のため含めていません。</p>
 </main>
 
 <script>
@@ -176,8 +182,8 @@
       items: [ { label: '里創人倶楽部 伊勢志摩（1泊2食・7人）', yen: 200420, note: '1日目の夕食・2日目の朝食込み' } ] },
     { key: 'move', name: '交通費', color: 'var(--c-move)', status: 'done',
       items: [
-        { label: '新幹線 東京 → 米原（行き）', yen: 12100 },
-        { label: '新幹線 名古屋 → 東京（帰り）', yen: 11300 },
+        { label: '新幹線 東京 → 米原（行き）', yen: 12100, payer: '弟' },
+        { label: '新幹線 名古屋 → 東京（帰り）', yen: 11300, payer: '弟' },
         { label: '滋賀 ↔ 伊勢志摩（高速代）', yen: 0, note: '各自負担' },
         { label: '横浜 ↔ 伊勢志摩（高速代）', yen: 0, note: '各自負担' }
       ],
@@ -203,6 +209,9 @@
         { label: 'ガラス写真立て', yen: 8500 }
       ] }
   ];
+  // 精算：兄・妹・弟の3家族で均等割り。payer がない項目は兄の立て替え
+  var FAMILIES = ['兄', '妹', '弟'];
+  var DEFAULT_PAYER = '兄';
   // ===============================================
 
   var STATUS = { done: '支払い済み', fixed: '確定', plan: '見込み', tbd: '未定' };
@@ -243,6 +252,20 @@
     legend.appendChild(li2);
   }
   bar.setAttribute('aria-label', '予算' + yen(BUDGET) + 'の内訳：' + label.join('、'));
+
+  // 精算
+  var paid = {}; FAMILIES.forEach(function (f) { paid[f] = 0; });
+  CATEGORIES.forEach(function (c) { c.items.forEach(function (i) { paid[i.payer || DEFAULT_PAYER] += i.yen; }); });
+  var share = {}, others = 0;
+  FAMILIES.forEach(function (f) { if (f !== DEFAULT_PAYER) { share[f] = Math.round(planned / FAMILIES.length); others += share[f]; } });
+  share[DEFAULT_PAYER] = planned - others;
+  var settle = document.getElementById('settle');
+  FAMILIES.forEach(function (f) {
+    var diff = paid[f] - share[f];
+    var act = diff > 0 ? '受け取る ' + yen(diff) : diff < 0 ? DEFAULT_PAYER + 'に払う ' + yen(-diff) : '精算なし';
+    settle.insertAdjacentHTML('beforeend', '<li><span><b>' + esc(f) + '</b><small>負担 ' + yen(share[f]) + '／立て替え ' + yen(paid[f]) + '</small></span><span class="yen"><b>' + act + '</b></span></li>');
+  });
+  document.getElementById('settleNote').textContent = '合計' + yen(planned) + 'を3家族で割った金額です（1家族あたり約' + yen(Math.round(planned / FAMILIES.length)) + '）。割り切れない端数は' + DEFAULT_PAYER + 'の負担で調整しています。お父さん・お母さんの分は3家族で負担しています。';
 
   var cats = document.getElementById('cats');
   CATEGORIES.forEach(function (c) {
